@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Dhitaa — Real Time Clock</title>
+  <style>
+    :root{
+      --bg1: #0f172a;
+      --bg2: #071129;
+      --accent: #ffd166;
+      --accent2: #06b6d4;
+      --glass: rgba(255,255,255,0.06);
+      --popup-bg: #8ecaff;
+      --popup-text: #ffffff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(6,182,212,0.09), transparent),
+                  radial-gradient(900px 500px at 90% 90%, rgba(255,209,102,0.06), transparent),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      color: white;
+      display:flex;align-items:center;justify-content:center;
+      padding:2rem;
+    }
+    .card{width:100%;max-width:480px;border-radius:20px;padding:2.2rem;backdrop-filter: blur(6px);background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));box-shadow: 0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1.5rem;}
+    
+    h1{font-size: clamp(2rem, 5vw, 4rem);margin:0 0 .3rem 0;letter-spacing: -1px;background: linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip: text;background-clip: text;color:transparent;text-shadow: 0 6px 30px rgba(6,182,212,0.08);}    
+    .sub{font-size:clamp(1rem,2.2vw,1.2rem);opacity:0.9;margin-bottom:1.4rem}
+    
+    #popup{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--popup-bg);color:var(--popup-text);padding:1.2rem 1.5rem;border-radius:14px;text-align:center;z-index:999;}
+  </style>
+</head>
+<body>
+  <div style="position:relative;width:100%;max-width:1100px;">
+    <div class="card">
+      <div class="left">
+        <h1>Happy Birthday Dhitaa 🎉🥳✨</h1>
+        <div class="sub">Semoga hari ini penuh kebahagiaan, Semoga menjadi pribadi yang lebih baik lagii😆💖</div>
+        <div class="clock" aria-live="polite">
+          <div class="timebox"><div class="label">Tahun</div><div class="value" id="year">--</div></div>
+          <div class="timebox"><div class="label">Bulan</div><div class="value" id="month">--</div></div>
+          <div class="timebox"><div class="label">Tanggal</div><div class="value" id="day">--</div></div>
+          <div class="timebox"><div class="label">Jam:Menit:Detik</div><div class="value" id="time">--:--:--</div></div>
+        </div>
+        <div style='margin-top:1.5rem'>
+  <label style='font-size:.9rem;opacity:.85'>Sekarang berapa umurmu? 😊</label>
+  <input id='umurInput' type='number' placeholder='Masukkan umur kamu...' style='margin-top:.4rem;width:100%;padding:.6rem 1rem;border-radius:10px;border:none;outline:none;font-size:1rem'>
+  <button id="showBtn" style='margin-top:.6rem;padding:.7rem 1.2rem;border:none;border-radius:12px;font-weight:600;cursor:pointer;background:linear-gradient(90deg,#6ec8ff,#4db2ff);color:white;box-shadow:0 6px 18px rgba(77,178,255,0.18);transition:transform .18s ease,box-shadow .18s ease;'>🎉 Tampilkan Ucapan 🎈</button>
+  <div id='popup'>
+    <p id='ucapan' style='margin:0 0 1rem 0;font-weight:600;font-size:1rem'></p>
+    <button id="closePopup" style='padding:.5rem 1rem;border:none;border-radius:10px;font-weight:600;cursor:pointer;background:rgba(255,255,255,0.15);color:var(--popup-text)'>Oke Selesai 😄</button>
+  </div>
+</div>
+<p class="note small" style="margin-top:1rem"> <span id="tz"></span> - okee sekian dari akuu thankyou...</p>
+      </div>
+
+      <div class="right">
+        <div class="cake" role="img" aria-label="kue ulang tahun">
+          <div style="font-weight:700">🎂</div>
+          <div class="candles">
+            <div class="candle"><span class="flame"></span></div>
+            <div class="candle"><span class="flame"></span></div>
+            <div class="candle"><span class="flame"></span></div>
+          </div>
+          <div class="small">Make a wish!</div>
+        </div>
+        <div style="text-align:center;padding:0 8px">
+          <div style="font-weight:600">Live clock</div>
+          <div class="small">Selalu mengikuti waktu di perangkat Anda</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="confetti" aria-hidden="true" id="confetti"></div>
+  </div>
+
+  <script>
+    // helper
+    function pad(n){return String(n).padStart(2,'0')}
+
+    function updateClock(){
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = pad(now.getMonth()+1);
+      const day = pad(now.getDate());
+      const hours = pad(now.getHours());
+      const mins = pad(now.getMinutes());
+      const secs = pad(now.getSeconds());
+
+      const elYear = document.getElementById('year');
+      const elMonth = document.getElementById('month');
+      const elDay = document.getElementById('day');
+      const elTime = document.getElementById('time');
+      if(elYear) elYear.textContent = year;
+      if(elMonth) elMonth.textContent = month;
+      if(elDay) elDay.textContent = day;
+      if(elTime) elTime.textContent = `${hours}:${mins}:${secs}`;
+
+      // show timezone name if possible
+      try{
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'lokal';
+        const tzEl = document.getElementById('tz');
+        if(tzEl) tzEl.textContent = tz;
+      }catch(e){ /* ignore */ }
+    }
+
+    // initialize clock
+    updateClock();
+    const clockInterval = setInterval(updateClock, 1000);
+
+    // confetti simple
+    (function(){
+      const confetti = document.getElementById('confetti');
+      if(!confetti) return;
+      const colors = ['#ffd166','#06b6d4','#fb7185','#34d399','#a78bfa'];
+      const pieces = 30;
+      for(let i=0;i<pieces;i++){
+        const el = document.createElement('i');
+        el.style.left = (Math.random()*100) + '%';
+        el.style.top = (Math.random()*-20) + 'vh';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.width = (6+Math.random()*10)+'px';
+        el.style.height = (10+Math.random()*20)+'px';
+        el.style.opacity = 0.95;
+        el.style.animationDelay = (Math.random()*2)+'s';
+        el.style.transform = 'rotate('+(Math.random()*360)+'deg)';
+        confetti.appendChild(el);
+      }
+    })();
+
+    // popup logic
+    function showUcapan(){
+      const umur = document.getElementById('umurInput').value;
+      if(!umur) {
+        // simple shake to indicate required
+        const input = document.getElementById('umurInput');
+        if(input){
+          input.animate([
+            {transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}
+          ],{duration:250,iterations:1});
+        }
+        return;
+      }
+      const now = new Date();
+      const text = `Selamat ulang tahun! 🎂✨ Hari ini ${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} dan usiamu ${umur} tahun 🎉💫`;
+      const popup = document.getElementById('popup');
+      const ucapan = document.getElementById('ucapan');
+      if(ucapan) ucapan.textContent = text;
+      if(popup){
+        popup.style.display = 'block';
+        popup.style.opacity = '0';
+        popup.style.transform = 'translate(-50%,-55%) scale(0.96)';
+        // animate in
+        requestAnimationFrame(()=>{
+          popup.style.transition = 'opacity .28s ease, transform .28s cubic-bezier(.2,.9,.3,1)';
+          popup.style.opacity = '1';
+          popup.style.transform = 'translate(-50%,-50%) scale(1)';
+        });
+      }
+    }
+
+    // attach handlers
+    document.addEventListener('DOMContentLoaded', function(){
+      const btn = document.getElementById('showBtn');
+      const close = document.getElementById('closePopup');
+      if(btn) btn.addEventListener('click', showUcapan);
+      if(close) close.addEventListener('click', function(){
+        const popup = document.getElementById('popup');
+        if(popup){
+          popup.style.transition = 'opacity .18s ease, transform .18s ease';
+          popup.style.opacity = '0';
+          popup.style.transform = 'translate(-50%,-45%) scale(0.96)';
+          setTimeout(()=>{ popup.style.display='none'; }, 220);
+        }
+      });
+
+      // button hover effect
+      if(btn){
+        btn.addEventListener('mouseover', ()=>{ btn.style.transform='translateY(-3px)'; btn.style.boxShadow='0 10px 26px rgba(77,178,255,0.22)'; });
+        btn.addEventListener('mouseout', ()=>{ btn.style.transform='translateY(0)'; btn.style.boxShadow='0 6px 18px rgba(77,178,255,0.18)'; });
+      }
+    });
+  </script>
+</body>
+</html>
